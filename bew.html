@@ -1,0 +1,4192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SADEE MEDIA</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#080808;
+  color:#fff;
+  font-family:Arial,sans-serif
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  height:64px;
+  padding:0 16px;
+  background:#111;
+  border-bottom:1px solid #292929;
+  display:flex;
+  align-items:center;
+  justify-content:space-between
+}
+
+.logo{
+  color:#ff3030;
+  font-weight:900;
+  font-size:20px
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:18px
+}
+
+.card{
+  background:#111;
+  border:1px solid #292929;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px
+}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 15px;
+  background:#e52323;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed
+}
+
+.secondary{background:#292929}
+.danger{background:#8c1111}
+
+input,textarea{
+  width:100%;
+  padding:12px;
+  margin:7px 0 12px;
+  background:#080808;
+  color:#fff;
+  border:1px solid #333;
+  border-radius:10px;
+  outline:none
+}
+
+textarea{min-height:110px}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin-bottom:18px
+}
+
+.tab{
+  background:#1d1d1d;
+  white-space:nowrap
+}
+
+.tab.active{background:#e52323}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px
+}
+
+.media{
+  padding:0;
+  overflow:hidden
+}
+
+.media img,
+.media video{
+  width:100%;
+  max-height:500px;
+  object-fit:cover;
+  display:block;
+  background:#000
+}
+
+.media-body{padding:14px}
+
+.message{
+  background:#151515;
+  border-left:3px solid #e52323;
+  border-radius:10px;
+  padding:15px;
+  margin-bottom:12px
+}
+
+.admin-message{
+  border:2px solid #e52323;
+  border-left:5px solid #e52323;
+  background:#171010;
+  box-shadow:0 0 15px rgba(229,35,35,.15)
+}
+
+.admin-badge{
+  display:inline-block;
+  background:#e52323;
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+  padding:5px 9px;
+  border-radius:7px;
+  margin-bottom:10px;
+  letter-spacing:.5px
+}
+
+.hidden{display:none!important}
+.center{text-align:center}
+
+.small{
+  font-size:13px;
+  color:#999
+}
+
+.status{
+  margin-top:10px;
+  font-size:14px;
+  min-height:20px
+}
+
+.success{color:#4ee27b}
+.error{color:#ff6060}
+
+.empty{
+  text-align:center;
+  color:#888;
+  padding:25px
+}
+
+.admin-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #292929
+}
+
+.file-info{
+  color:#999;
+  font-size:13px;
+  margin-bottom:10px
+}
+
+/* ================= CHAT ================= */
+
+.chat-box{
+  height:500px;
+  overflow-y:auto;
+  background:#080808;
+  border:1px solid #292929;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+  scroll-behavior:smooth
+}
+
+.chat-row{
+  display:flex;
+  width:100%;
+  margin-bottom:10px
+}
+
+.chat-row.me{
+  justify-content:flex-end
+}
+
+.chat-row.other{
+  justify-content:flex-start
+}
+
+.chat-bubble{
+  max-width:78%;
+  padding:9px 12px 7px;
+  border-radius:14px;
+  background:#202020;
+  word-break:break-word
+}
+
+.chat-row.me .chat-bubble{
+  background:#e52323;
+  border-bottom-right-radius:4px
+}
+
+.chat-row.other .chat-bubble{
+  background:#202020;
+  border-bottom-left-radius:4px
+}
+
+.chat-name{
+  font-size:12px;
+  font-weight:800;
+  color:#ff6b6b;
+  margin-bottom:3px
+}
+
+.chat-row.me .chat-name{
+  color:#fff
+}
+
+.chat-text{
+  font-size:15px;
+  line-height:1.35
+}
+
+.chat-time{
+  font-size:10px;
+  color:rgba(255,255,255,.6);
+  text-align:right;
+  margin-top:4px
+}
+
+.chat-send{
+  display:flex;
+  gap:8px;
+  align-items:center
+}
+
+.chat-send input{
+  margin:0;
+  flex:1
+}
+
+.chat-send button{
+  min-width:46px;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  padding:0
+}
+
+.chat-user-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#151515;
+  border:1px solid #292929;
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:12px
+}
+
+.chat-avatar{
+  width:40px;
+  height:40px;
+  min-width:40px;
+  border-radius:50%;
+  background:#e52323;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900
+}
+
+.chat-user-info{
+  flex:1
+}
+
+.chat-user-name{
+  font-weight:800
+}
+
+.chat-user-status{
+  font-size:11px;
+  color:#777;
+  margin-top:2px
+}
+
+/* ================= SEARCH ================= */
+
+.search-wrap{
+  display:flex;
+  gap:8px;
+  align-items:center
+}
+
+.search-wrap input{margin:0}
+
+.filter-row{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  margin-top:10px
+}
+
+.filter-row button{
+  white-space:nowrap;
+  background:#1d1d1d
+}
+
+.filter-row button.active{
+  background:#e52323
+}
+
+.meta-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  color:#999;
+  font-size:12px;
+  margin-top:8px
+}
+
+.badge{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:7px;
+  font-size:11px;
+  font-weight:800;
+  background:#292929;
+  color:#fff
+}
+
+.featured-badge,
+.new-badge{
+  background:#e52323
+}
+
+.media-actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:10px
+}
+
+.media-actions button{
+  padding:8px 10px;
+  font-size:12px
+}
+
+.like-on{background:#b31313}
+
+.featured-card{
+  border:2px solid #e52323;
+  box-shadow:0 0 18px rgba(229,35,35,.12)
+}
+
+.lightbox{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.94);
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px
+}
+
+.lightbox img{
+  max-width:95vw;
+  max-height:90vh;
+  object-fit:contain
+}
+
+.lightbox-close{
+  position:absolute;
+  top:15px;
+  right:15px;
+  background:#e52323;
+  border-radius:50%;
+  width:44px;
+  height:44px;
+  padding:0
+}
+
+.admin-item-actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap
+}
+
+.category-select{
+  width:100%;
+  padding:12px;
+  margin:7px 0 12px;
+  background:#080808;
+  color:#fff;
+  border:1px solid #333;
+  border-radius:10px
+}
+
+.toast{
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#191919;
+  border:1px solid #333;
+  padding:12px 16px;
+  border-radius:10px;
+  z-index:120;
+  box-shadow:0 5px 20px rgba(0,0,0,.4)
+}
+
+@media(max-width:600px){
+
+  .container{
+    padding:10px
+  }
+
+  .grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px
+  }
+
+  .card{
+    padding:12px;
+    border-radius:12px
+  }
+
+  .media-body{
+    padding:10px
+  }
+
+  .media img,
+  .media video{
+    max-height:300px
+  }
+
+  .search-wrap{
+    flex-direction:column;
+    align-items:stretch
+  }
+
+  .search-wrap button{
+    width:100%
+  }
+
+  .chat-box{
+    height:55vh
+  }
+
+  .chat-bubble{
+    max-width:84%
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">SADEE MEDIA</div>
+
+  <div>
+    <button
+      id="adminBtn"
+      class="secondary"
+      onclick="openAdmin()">
+      ADMIN
+    </button>
+
+    <button
+      id="logoutBtn"
+      class="secondary hidden"
+      onclick="logout()">
+      LOGOUT
+    </button>
+  </div>
+
+</header>
+
+<div class="container">
+
+<!-- =====================================================
+     USER APP
+===================================================== -->
+
+<section id="userApp">
+
+  <div class="tabs">
+
+    <button
+      class="tab active"
+      onclick="userTab('home',this)">
+      Home
+    </button>
+
+    <button
+      class="tab"
+      onclick="userTab('photos',this)">
+      Photos
+    </button>
+
+    <button
+      class="tab"
+      onclick="userTab('videos',this)">
+      Videos
+    </button>
+
+    <button
+      class="tab"
+      onclick="userTab('messages',this)">
+      Messages
+    </button>
+
+  </div>
+
+
+  <!-- HOME -->
+
+  <div id="homeTab">
+
+    <div class="card">
+
+      <h1>SADEE MEDIA</h1>
+
+      <p class="small">
+        Photos • Videos • Messages • Live Chat
+      </p>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>🔎 Find Content</h2>
+
+      <div class="search-wrap">
+
+        <input
+          id="searchInput"
+          placeholder="Search photos, videos..."
+          oninput="applyFilters()">
+
+        <button
+          class="secondary"
+          onclick="clearSearch()">
+          CLEAR
+        </button>
+
+      </div>
+
+
+      <div
+        class="filter-row"
+        id="categoryFilters">
+
+        <button
+          class="active"
+          onclick="setCategory('all',this)">
+          All
+        </button>
+
+        <button
+          onclick="setCategory('School',this)">
+          School
+        </button>
+
+        <button
+          onclick="setCategory('Friends',this)">
+          Friends
+        </button>
+
+        <button
+          onclick="setCategory('Events',this)">
+          Events
+        </button>
+
+        <button
+          onclick="setCategory('Memories',this)">
+          Memories
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>⭐ Featured</h2>
+
+      <div
+        id="featured"
+        class="grid">
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>Latest</h2>
+
+      <div
+        id="latest"
+        class="grid">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- PHOTOS -->
+
+  <div
+    id="photosTab"
+    class="hidden">
+
+    <div class="card">
+
+      <h2>Photos</h2>
+
+      <div
+        id="photos"
+        class="grid">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- VIDEOS -->
+
+  <div
+    id="videosTab"
+    class="hidden">
+
+    <div class="card">
+
+      <h2>Videos</h2>
+
+      <div
+        id="videos"
+        class="grid">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- MESSAGES -->
+
+  <div
+    id="messagesTab"
+    class="hidden">
+
+
+    <!-- ADMIN ANNOUNCEMENTS -->
+
+    <div class="card">
+
+      <h2>📢 SADEE MEDIA ANNOUNCEMENTS</h2>
+
+      <p class="small">
+        Official messages published by SADEE MEDIA Admin.
+      </p>
+
+      <div id="publishedMessages">
+
+        <div class="empty">
+          Loading messages...
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- USER CHAT -->
+
+    <div class="card">
+
+      <h2>💬 SADEE MEDIA CHAT</h2>
+
+      <div class="chat-user-bar">
+
+        <div
+          class="chat-avatar"
+          id="chatAvatar">
+          ?
+        </div>
+
+        <div class="chat-user-info">
+
+          <div
+            class="chat-user-name"
+            id="chatUserName">
+            Loading...
+          </div>
+
+          <div class="chat-user-status">
+            SADEE MEDIA CHAT
+          </div>
+
+        </div>
+
+        <button
+          class="secondary"
+          style="padding:8px 10px"
+          onclick="changeChatName()">
+          CHANGE
+        </button>
+
+      </div>
+
+
+      <div
+        id="chatMessages"
+        class="chat-box">
+
+        <div class="empty">
+          Loading chat...
+        </div>
+
+      </div>
+
+
+      <div class="chat-send">
+
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="Write a message..."
+          maxlength="500">
+
+        <button
+          id="chatSendButton"
+          onclick="sendChatMessage()">
+          ➤
+        </button>
+
+      </div>
+
+
+      <div
+        id="chatStatus"
+        class="status">
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =====================================================
+     LOGIN
+===================================================== -->
+
+<section
+  id="loginApp"
+  class="hidden">
+
+  <div
+    class="card center"
+    style="max-width:430px;margin:70px auto">
+
+    <h2>ADMIN LOGIN</h2>
+
+    <p class="small">
+      Enter admin password
+    </p>
+
+    <input
+      id="adminPassword"
+      type="password"
+      placeholder="Admin password"
+      onkeydown="if(event.key==='Enter') login()">
+
+    <button
+      id="loginButton"
+      style="width:100%"
+      onclick="login()">
+      LOGIN
+    </button>
+
+    <div
+      id="loginStatus"
+      class="status">
+    </div>
+
+    <br>
+
+    <button
+      class="secondary"
+      onclick="backHome()">
+      BACK
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- =====================================================
+     ADMIN
+===================================================== -->
+
+<section
+  id="adminApp"
+  class="hidden">
+
+
+  <div class="tabs">
+
+    <button
+      class="tab active"
+      onclick="adminTab('dashboard',this)">
+      Dashboard
+    </button>
+
+    <button
+      class="tab"
+      onclick="adminTab('upload',this)">
+      Upload
+    </button>
+
+    <button
+      class="tab"
+      onclick="adminTab('message',this)">
+      Message
+    </button>
+
+    <button
+      class="tab"
+      onclick="adminTab('manage',this)">
+      Manage
+    </button>
+
+  </div>
+
+
+  <!-- DASHBOARD -->
+
+  <div id="dashboardTab">
+
+    <div class="card">
+
+      <h2>Admin Dashboard</h2>
+
+      <p class="small">
+        Manage photos, videos and messages.
+      </p>
+
+    </div>
+
+
+    <div class="grid">
+
+      <div class="card center">
+        <h2 id="photoCount">0</h2>
+        <p>Photos</p>
+      </div>
+
+      <div class="card center">
+        <h2 id="videoCount">0</h2>
+        <p>Videos</p>
+      </div>
+
+      <div class="card center">
+        <h2 id="messageCount">0</h2>
+        <p>Messages</p>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- UPLOAD -->
+
+  <div
+    id="uploadTab"
+    class="hidden">
+
+    <div class="card">
+
+      <h2>Upload Photo / Video</h2>
+
+      <input
+        id="mediaTitle"
+        placeholder="Title">
+
+      <select
+        id="mediaCategory"
+        class="category-select">
+
+        <option value="General">
+          General
+        </option>
+
+        <option value="School">
+          School
+        </option>
+
+        <option value="Friends">
+          Friends
+        </option>
+
+        <option value="Events">
+          Events
+        </option>
+
+        <option value="Memories">
+          Memories
+        </option>
+
+      </select>
+
+
+      <input
+        id="mediaFile"
+        type="file"
+        accept="image/*,video/*"
+        onchange="showFileInfo()">
+
+      <div
+        id="fileInfo"
+        class="file-info">
+      </div>
+
+
+      <button
+        id="uploadButton"
+        onclick="uploadMedia()">
+        UPLOAD & PUBLISH
+      </button>
+
+
+      <div
+        id="uploadStatus"
+        class="status">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- MESSAGE -->
+
+  <div
+    id="messageTab"
+    class="hidden">
+
+    <div class="card">
+
+      <h2>Publish Message</h2>
+
+      <input
+        id="messageTitle"
+        placeholder="Message title">
+
+      <textarea
+        id="messageText"
+        placeholder="Write message...">
+      </textarea>
+
+      <button
+        id="messageButton"
+        onclick="publishMessage()">
+        PUBLISH MESSAGE
+      </button>
+
+      <div
+        id="messageStatus"
+        class="status">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- MANAGE -->
+
+  <div
+    id="manageTab"
+    class="hidden">
+
+    <div class="card">
+
+      <h2>Manage Photos & Videos</h2>
+
+      <p class="small">
+        Delete published photos and videos.
+      </p>
+
+      <div id="manageList"></div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>Manage Admin Messages</h2>
+
+      <p class="small">
+        Delete messages published from the Admin Message tab.
+      </p>
+
+      <div id="manageMessagesList"></div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>Manage User Chat</h2>
+
+      <p class="small">
+        Delete any user chat message from the website.
+      </p>
+
+      <div id="manageChatList"></div>
+
+    </div>
+
+  </div>
+
+</section>
+
+</div>
+
+
+<!-- LIGHTBOX -->
+
+<div
+  id="lightbox"
+  class="lightbox hidden"
+  onclick="closeLightbox(event)">
+
+  <button
+    class="lightbox-close"
+    onclick="closeLightbox(event)">
+    ✕
+  </button>
+
+  <img
+    id="lightboxImg"
+    src=""
+    alt="Full screen photo">
+
+</div>
+
+
+<div
+  id="toast"
+  class="toast hidden">
+</div>
+
+
+<script>
+
+/* =====================================================
+   SUPABASE
+===================================================== */
+
+const SUPABASE_URL =
+"https://xeijokcqujxspgykgqbq.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_jsiKDly-fE6KxnvtTP4fpw_jyuO3EtC";
+
+const supabaseClient =
+window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+
+/* =====================================================
+   ADMIN
+===================================================== */
+
+const ADMIN_PASSWORD =
+"SADEE6570";
+
+let isAdmin=false;
+let chatChannel=null;
+let allPosts=[];
+let selectedCategory="all";
+
+const viewerId=getViewerId();
+
+let chatUsername =
+localStorage.getItem("sadee_chat_username") || "";
+
+
+/* =====================================================
+   VIEWER ID
+===================================================== */
+
+function getViewerId(){
+
+  let id =
+    localStorage.getItem(
+      "sadee_viewer_id"
+    );
+
+  if(!id){
+
+    id=crypto.randomUUID();
+
+    localStorage.setItem(
+      "sadee_viewer_id",
+      id
+    );
+  }
+
+  return id;
+}
+
+
+/* =====================================================
+   CHAT USER
+===================================================== */
+
+function setupChatUser(){
+
+  if(!chatUsername){
+
+    let name="";
+
+    while(!name){
+
+      name=prompt(
+        "👋 Welcome to SADEE MEDIA!\n\n"+
+        "ඔයාගේ නම ඇතුළත් කරන්න:"
+      );
+
+      if(name===null){
+
+        name="Guest";
+        break;
+      }
+
+      name=name.trim();
+
+      if(name.length>30){
+
+        alert(
+          "නම characters 30කට වඩා වැඩි වෙන්න බැහැ."
+        );
+
+        name="";
+      }
+    }
+
+    chatUsername=
+      name || "Guest";
+
+    localStorage.setItem(
+      "sadee_chat_username",
+      chatUsername
+    );
+  }
+
+  updateChatUserUI();
+}
+
+
+function updateChatUserUI(){
+
+  const nameEl=
+    document.getElementById(
+      "chatUserName"
+    );
+
+  const avatarEl=
+    document.getElementById(
+      "chatAvatar"
+    );
+
+  if(nameEl)
+    nameEl.textContent=
+      chatUsername;
+
+  if(avatarEl)
+    avatarEl.textContent=
+      chatUsername
+        .charAt(0)
+        .toUpperCase();
+}
+
+
+window.changeChatName=function(){
+
+  const name=
+    prompt(
+      "ඔයාගේ අලුත් නම:",
+      chatUsername
+    );
+
+  if(!name)return;
+
+  const clean=
+    name.trim();
+
+  if(!clean)return;
+
+  if(clean.length>30){
+
+    alert(
+      "නම characters 30කට වඩා වැඩි වෙන්න බැහැ."
+    );
+
+    return;
+  }
+
+  chatUsername=clean;
+
+  localStorage.setItem(
+    "sadee_chat_username",
+    chatUsername
+  );
+
+  updateChatUserUI();
+};
+
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+function showToast(text){
+
+  const t=
+    document.getElementById("toast");
+
+  if(!t)return;
+
+  t.textContent=text;
+
+  t.classList.remove(
+    "hidden"
+  );
+
+  clearTimeout(
+    window.__toastTimer
+  );
+
+  window.__toastTimer=
+    setTimeout(
+      ()=>{
+        t.classList.add(
+          "hidden"
+        );
+      },
+      2200
+    );
+}
+
+
+/* =====================================================
+   USER TABS
+===================================================== */
+
+window.userTab=function(
+  name,
+  btn
+){
+
+  document
+    .querySelectorAll(
+      "#userApp .tab"
+    )
+    .forEach(
+      x=>
+        x.classList.remove(
+          "active"
+        )
+    );
+
+  btn.classList.add(
+    "active"
+  );
+
+  [
+    "home",
+    "photos",
+    "videos",
+    "messages"
+  ].forEach(
+    x=>{
+      document
+        .getElementById(
+          x+"Tab"
+        )
+        .classList.add(
+          "hidden"
+        );
+    }
+  );
+
+  document
+    .getElementById(
+      name+"Tab"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+
+  if(name==="messages"){
+
+    setupChatUser();
+
+    loadChatMessages();
+
+    startChatRealtime();
+
+  }
+
+};
+
+
+/* =====================================================
+   ADMIN OPEN
+===================================================== */
+
+window.openAdmin=function(){
+
+  document
+    .getElementById("userApp")
+    .classList.add("hidden");
+
+  document
+    .getElementById("loginApp")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("adminPassword")
+    .value="";
+
+  document
+    .getElementById("loginStatus")
+    .textContent="";
+};
+
+
+window.backHome=function(){
+
+  document
+    .getElementById("loginApp")
+    .classList.add("hidden");
+
+  document
+    .getElementById("userApp")
+    .classList.remove("hidden");
+
+};
+
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+window.login=function(){
+
+  const password=
+    document
+      .getElementById(
+        "adminPassword"
+      )
+      .value;
+
+  const status=
+    document
+      .getElementById(
+        "loginStatus"
+      );
+
+  if(
+    password!==
+    ADMIN_PASSWORD
+  ){
+
+    status.textContent=
+      "Wrong admin password.";
+
+    status.className=
+      "status error";
+
+    return;
+  }
+
+  isAdmin=true;
+
+  document
+    .getElementById(
+      "loginApp"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "userApp"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "adminApp"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "adminBtn"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "logoutBtn"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+  loadAdmin();
+};
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+window.logout=function(){
+
+  isAdmin=false;
+
+  document
+    .getElementById(
+      "adminApp"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "logoutBtn"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "adminBtn"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+  document
+    .getElementById(
+      "userApp"
+    )
+    .classList.remove(
+      "hidden"
+    );
+};
+
+
+/* =====================================================
+   ADMIN TABS
+===================================================== */
+
+window.adminTab=function(
+  name,
+  btn
+){
+
+  document
+    .querySelectorAll(
+      "#adminApp .tab"
+    )
+    .forEach(
+      x=>
+        x.classList.remove(
+          "active"
+        )
+    );
+
+  btn.classList.add(
+    "active"
+  );
+
+  [
+    "dashboardTab",
+    "uploadTab",
+    "messageTab",
+    "manageTab"
+  ].forEach(
+    id=>
+      document
+        .getElementById(id)
+        .classList.add(
+          "hidden"
+        )
+  );
+
+  document
+    .getElementById(
+      name+"Tab"
+    )
+    .classList.remove(
+      "hidden"
+    );
+};
+
+
+/* =====================================================
+   FILE INFO
+===================================================== */
+
+window.showFileInfo=function(){
+
+  const file=
+    document
+      .getElementById(
+        "mediaFile"
+      )
+      .files[0];
+
+  const info=
+    document
+      .getElementById(
+        "fileInfo"
+      );
+
+  if(!file){
+
+    info.textContent="";
+
+    return;
+  }
+
+  const size=
+    file.size/
+    1024/
+    1024;
+
+  const type=
+    file.type.startsWith(
+      "video"
+    )
+      ? "VIDEO"
+      : "PHOTO";
+
+  info.textContent=
+    type+
+    " • "+
+    file.name+
+    " • "+
+    size.toFixed(2)+
+    " MB";
+};
+
+
+/* =====================================================
+   STORAGE UPLOAD
+===================================================== */
+
+async function supabaseStorageUpload(
+  file
+){
+
+  const extension=
+    file.name.includes(".")
+      ? file.name
+          .split(".")
+          .pop()
+          .toLowerCase()
+      : "bin";
+
+  const folder=
+    file.type.startsWith(
+      "video"
+    )
+      ? "videos"
+      : "photos";
+
+  const filename=
+    Date.now()+
+    "-"+
+    crypto.randomUUID()+
+    "."+
+    extension;
+
+  const path=
+    folder+
+    "/"+
+    filename;
+
+
+  const {
+    error
+  }=
+    await supabaseClient
+      .storage
+      .from("media")
+      .upload(
+        path,
+        file,
+        {
+          cacheControl:"3600",
+          upsert:false,
+          contentType:file.type
+        }
+      );
+
+  if(error)
+    throw error;
+
+
+  const {
+    data
+  }=
+    supabaseClient
+      .storage
+      .from("media")
+      .getPublicUrl(
+        path
+      );
+
+
+  return{
+    path:path,
+    url:data.publicUrl
+  };
+}
+
+
+/* =====================================================
+   UPLOAD
+===================================================== */
+
+window.uploadMedia=
+async function(){
+
+  if(!isAdmin){
+
+    alert(
+      "Please login first."
+    );
+
+    return;
+  }
+
+  const title=
+    document
+      .getElementById(
+        "mediaTitle"
+      )
+      .value
+      .trim();
+
+  const file=
+    document
+      .getElementById(
+        "mediaFile"
+      )
+      .files[0];
+
+  const status=
+    document
+      .getElementById(
+        "uploadStatus"
+      );
+
+  const button=
+    document
+      .getElementById(
+        "uploadButton"
+      );
+
+
+  if(!file){
+
+    status.textContent=
+      "Select a photo or video.";
+
+    status.className=
+      "status error";
+
+    return;
+  }
+
+
+  if(
+    file.size>
+    50*1024*1024
+  ){
+
+    status.textContent=
+      "Maximum file size is 50 MB on Supabase Free.";
+
+    status.className=
+      "status error";
+
+    return;
+  }
+
+
+  try{
+
+    button.disabled=true;
+
+    button.textContent=
+      "UPLOADING...";
+
+    status.textContent=
+      "Uploading to Supabase Storage...";
+
+    status.className=
+      "status";
+
+
+    const type=
+      file.type.startsWith(
+        "video"
+      )
+        ? "video"
+        : "photo";
+
+
+    const uploaded=
+      await supabaseStorageUpload(
+        file
+      );
+
+
+    status.textContent=
+      "Saving post...";
+
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .from("posts")
+        .insert({
+          title:
+            title ||
+            file.name,
+
+          type:type,
+
+          url:
+            uploaded.url,
+
+          storage_path:
+            uploaded.path,
+
+          category:
+            document
+              .getElementById(
+                "mediaCategory"
+              )
+              .value,
+
+          featured:false,
+
+          likes:0,
+
+          views:0
+        });
+
+
+    if(error)
+      throw error;
+
+
+    status.textContent=
+      "Upload successful!";
+
+    status.className=
+      "status success";
+
+
+    document
+      .getElementById(
+        "mediaTitle"
+      )
+      .value="";
+
+    document
+      .getElementById(
+        "mediaFile"
+      )
+      .value="";
+
+    document
+      .getElementById(
+        "fileInfo"
+      )
+      .textContent="";
+
+
+    await loadUser();
+
+    await loadAdmin();
+
+  }catch(error){
+
+    console.error(
+      "UPLOAD ERROR:",
+      error
+    );
+
+    status.textContent=
+      error.message ||
+      "Upload failed.";
+
+    status.className=
+      "status error";
+
+  }finally{
+
+    button.disabled=false;
+
+    button.textContent=
+      "UPLOAD & PUBLISH";
+  }
+
+};
+
+
+/* =====================================================
+   PUBLISH MESSAGE
+===================================================== */
+
+window.publishMessage=
+async function(){
+
+  if(!isAdmin){
+
+    alert(
+      "Please login first."
+    );
+
+    return;
+  }
+
+
+  const title=
+    document
+      .getElementById(
+        "messageTitle"
+      )
+      .value
+      .trim();
+
+  const text=
+    document
+      .getElementById(
+        "messageText"
+      )
+      .value
+      .trim();
+
+  const status=
+    document
+      .getElementById(
+        "messageStatus"
+      );
+
+  const button=
+    document
+      .getElementById(
+        "messageButton"
+      );
+
+
+  if(!text){
+
+    status.textContent=
+      "Write a message.";
+
+    status.className=
+      "status error";
+
+    return;
+  }
+
+
+  try{
+
+    button.disabled=true;
+
+    button.textContent=
+      "PUBLISHING...";
+
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .from("messages")
+        .insert({
+          title:
+            title ||
+            "Message",
+
+          text:text,
+
+          sender_type:
+            "admin"
+        });
+
+
+    if(error)
+      throw error;
+
+
+    status.textContent=
+      "Message published.";
+
+    status.className=
+      "status success";
+
+
+    document
+      .getElementById(
+        "messageTitle"
+      )
+      .value="";
+
+    document
+      .getElementById(
+        "messageText"
+      )
+      .value="";
+
+
+    await loadUser();
+
+    await loadAdmin();
+
+  }catch(error){
+
+    console.error(error);
+
+    status.textContent=
+      error.message ||
+      "Message publish failed.";
+
+    status.className=
+      "status error";
+
+  }finally{
+
+    button.disabled=false;
+
+    button.textContent=
+      "PUBLISH MESSAGE";
+  }
+
+};
+
+
+/* =====================================================
+   GET POSTS
+===================================================== */
+
+async function getPosts(){
+
+  const {
+    data,
+    error
+  }=
+    await supabaseClient
+      .from("posts")
+      .select("*")
+      .order(
+        "created_at",
+        {
+          ascending:false
+        }
+      );
+
+
+  if(error)
+    throw error;
+
+  return data || [];
+}
+
+
+/* =====================================================
+   GET MESSAGES
+===================================================== */
+
+async function getMessages(){
+
+  const {
+    data,
+    error
+  }=
+    await supabaseClient
+      .from("messages")
+      .select("*")
+      .order(
+        "created_at",
+        {
+          ascending:false
+        }
+      );
+
+
+  if(error)
+    throw error;
+
+  return data || [];
+}
+
+
+/* =====================================================
+   LOAD USER
+===================================================== */
+
+async function loadUser(){
+
+  const latest=
+    document.getElementById(
+      "latest"
+    );
+
+  const photos=
+    document.getElementById(
+      "photos"
+    );
+
+  const videos=
+    document.getElementById(
+      "videos"
+    );
+
+  const featured=
+    document.getElementById(
+      "featured"
+    );
+
+
+  [
+    latest,
+    photos,
+    videos,
+    featured
+  ].forEach(
+    x=>{
+      if(x)
+        x.innerHTML=
+          "<div class='empty'>Loading...</div>";
+    }
+  );
+
+
+  try{
+
+    allPosts=
+      await getPosts();
+
+    renderPosts();
+
+  }catch(error){
+
+    console.error(
+      error
+    );
+
+    if(latest)
+      latest.innerHTML=
+        "<div class='error'>Could not load content.</div>";
+  }
+
+
+  await loadMessages();
+}
+
+
+/* =====================================================
+   RENDER POSTS
+===================================================== */
+
+function renderPosts(){
+
+  const latest=
+    document.getElementById(
+      "latest"
+    );
+
+  const photos=
+    document.getElementById(
+      "photos"
+    );
+
+  const videos=
+    document.getElementById(
+      "videos"
+    );
+
+  const featured=
+    document.getElementById(
+      "featured"
+    );
+
+
+  if(!latest)return;
+
+
+  [
+    latest,
+    photos,
+    videos,
+    featured
+  ].forEach(
+    x=>{
+      if(x)
+        x.innerHTML="";
+    }
+  );
+
+
+  const q=
+    (
+      document
+        .getElementById(
+          "searchInput"
+        )
+        ?.value ||
+      ""
+    )
+    .trim()
+    .toLowerCase();
+
+
+  const filtered=
+    allPosts.filter(
+      p=>{
+
+        const hay=
+          (
+            String(
+              p.title||""
+            )+
+            " "+
+            String(
+              p.category||""
+            )
+          )
+          .toLowerCase();
+
+
+        return(
+          (!q ||
+            hay.includes(q)) &&
+
+          (
+            selectedCategory===
+            "all" ||
+
+            String(
+              p.category||
+              "General"
+            )===
+            selectedCategory
+          )
+        );
+      }
+    );
+
+
+  filtered.forEach(
+    (post,i)=>{
+
+      const type=
+        String(
+          post.type||""
+        )
+        .toLowerCase();
+
+
+      if(
+        type==="photo" &&
+        photos
+      )
+        photos.appendChild(
+          createMediaCard(
+            post
+          )
+        );
+
+
+      if(
+        type==="video" &&
+        videos
+      )
+        videos.appendChild(
+          createMediaCard(
+            post
+          )
+        );
+
+
+      if(i<6)
+        latest.appendChild(
+          createMediaCard(
+            post
+          )
+        );
+    }
+  );
+
+
+  allPosts
+    .filter(
+      p=>p.featured
+    )
+    .filter(
+      p=>{
+
+        const hay=
+          (
+            String(
+              p.title||""
+            )+
+            " "+
+            String(
+              p.category||""
+            )
+          )
+          .toLowerCase();
+
+
+        return(
+          (!q ||
+            hay.includes(q)) &&
+
+          (
+            selectedCategory===
+            "all" ||
+
+            String(
+              p.category||
+              "General"
+            )===
+            selectedCategory
+          )
+        );
+      }
+    )
+    .forEach(
+      p=>{
+        if(featured)
+          featured.appendChild(
+            createMediaCard(
+              p
+            )
+          );
+      }
+    );
+
+
+  if(
+    !photos?.children.length &&
+    photos
+  )
+    photos.innerHTML=
+      "<div class='empty'>No photos found.</div>";
+
+
+  if(
+    !videos?.children.length &&
+    videos
+  )
+    videos.innerHTML=
+      "<div class='empty'>No videos found.</div>";
+
+
+  if(!latest.children.length)
+    latest.innerHTML=
+      "<div class='empty'>No content found.</div>";
+
+
+  if(
+    featured &&
+    !featured.children.length
+  )
+    featured.innerHTML=
+      "<div class='empty'>No featured posts yet.</div>";
+}
+
+
+/* =====================================================
+   FILTERS
+===================================================== */
+
+window.applyFilters=
+function(){
+  renderPosts();
+};
+
+
+window.clearSearch=
+function(){
+
+  const x=
+    document.getElementById(
+      "searchInput"
+    );
+
+  if(x)
+    x.value="";
+
+  selectedCategory="all";
+
+  document
+    .querySelectorAll(
+      "#categoryFilters button"
+    )
+    .forEach(
+      (b,i)=>
+        b.classList.toggle(
+          "active",
+          i===0
+        )
+    );
+
+  renderPosts();
+};
+
+
+window.setCategory=
+function(
+  cat,
+  btn
+){
+
+  selectedCategory=cat;
+
+  document
+    .querySelectorAll(
+      "#categoryFilters button"
+    )
+    .forEach(
+      b=>
+        b.classList.remove(
+          "active"
+        )
+    );
+
+  btn.classList.add(
+    "active"
+  );
+
+  renderPosts();
+};
+
+
+/* =====================================================
+   MEDIA CARD
+===================================================== */
+
+function createMediaCard(post){
+
+  const div=
+    document.createElement(
+      "div"
+    );
+
+
+  div.className=
+    "card media"+
+    (
+      post.featured
+        ? " featured-card"
+        : ""
+    );
+
+
+  const title=
+    escapeHTML(
+      post.title||""
+    );
+
+  const url=
+    escapeAttr(
+      post.url||""
+    );
+
+  const category=
+    escapeHTML(
+      post.category||
+      "General"
+    );
+
+  const date=
+    post.created_at
+      ? new Date(
+          post.created_at
+        ).toLocaleString()
+      : "";
+
+
+  const likes=
+    Number(
+      post.likes||0
+    );
+
+  const views=
+    Number(
+      post.views||0
+    );
+
+
+  const liked=
+    localStorage.getItem(
+      "sadee_liked_"+post.id
+    )==="1";
+
+
+  const fresh=
+    post.created_at &&
+    (
+      Date.now()-
+      new Date(
+        post.created_at
+      ).getTime()
+    <
+      48*3600*1000
+    );
+
+
+  const badges=
+    (
+      post.featured
+        ? '<span class="badge featured-badge">⭐ FEATURED</span> '
+        : ""
+    )+
+    (
+      fresh
+        ? '<span class="badge new-badge">NEW</span> '
+        : ""
+    );
+
+
+  const body=`
+
+    <div class="media-body">
+
+      <div>
+        ${badges}
+      </div>
+
+      <h3>
+        ${title}
+      </h3>
+
+      <div class="meta-row">
+
+        <span>
+          🏷️ ${category}
+        </span>
+
+        <span>
+          👁️
+          <span class="view-count">
+            ${views}
+          </span>
+        </span>
+
+        <span>
+          ❤️
+          <span class="like-count">
+            ${likes}
+          </span>
+        </span>
+
+        <span>
+          🕒 ${escapeHTML(date)}
+        </span>
+
+      </div>
+
+
+      <div class="media-actions">
+
+        <button
+          class="secondary like-btn ${
+            liked
+              ? "like-on"
+              : ""
+          }"
+          onclick="likePost('${post.id}',this)">
+
+          ${
+            liked
+              ? "❤️ Liked"
+              : "🤍 Like"
+          }
+
+        </button>
+
+
+        <button
+          class="secondary"
+          onclick="sharePost('${post.id}')">
+
+          📤 Share
+
+        </button>
+
+
+        ${
+          String(post.type).toLowerCase()==="photo"
+          ?
+          `<button
+            class="secondary"
+            onclick="openLightbox('${url}')">
+
+            ⛶ Fullscreen
+
+          </button>`
+          :
+          ""
+        }
+
+      </div>
+
+    </div>
+  `;
+
+
+  if(
+    String(
+      post.type
+    ).toLowerCase()==="video"
+  ){
+
+    div.innerHTML=
+      `
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        src="${url}"
+        onclick="registerView('${post.id}')">
+      </video>
+      `+
+      body;
+
+  }else{
+
+    div.innerHTML=
+      `
+      <img
+        src="${url}"
+        loading="lazy"
+        alt="${title}"
+        onclick="openLightbox('${url}');registerView('${post.id}')">
+      `+
+      body;
+  }
+
+
+  return div;
+}
+
+
+/* =====================================================
+   VIEWS
+===================================================== */
+
+async function registerView(id){
+
+  const key=
+    "sadee_viewed_"+id;
+
+  if(
+    localStorage.getItem(key)==="1"
+  )
+    return;
+
+
+  localStorage.setItem(
+    key,
+    "1"
+  );
+
+
+  try{
+
+    await supabaseClient
+      .rpc(
+        "increment_post_view",
+        {
+          p_post_id:id,
+          p_viewer_id:viewerId
+        }
+      );
+
+  }catch(e){
+
+    console.warn(
+      "view",
+      e
+    );
+  }
+}
+
+
+/* =====================================================
+   LIKE
+===================================================== */
+
+window.likePost=
+async function(
+  id,
+  btn
+){
+
+  const key=
+    "sadee_liked_"+id;
+
+  if(
+    localStorage.getItem(key)==="1"
+  )
+    return;
+
+
+  try{
+
+    const {
+      data,
+      error
+    }=
+      await supabaseClient
+        .rpc(
+          "like_post",
+          {
+            p_post_id:id,
+            p_viewer_id:viewerId
+          }
+        );
+
+
+    if(error)
+      throw error;
+
+
+    localStorage.setItem(
+      key,
+      "1"
+    );
+
+
+    if(btn){
+
+      btn.classList.add(
+        "like-on"
+      );
+
+      btn.textContent=
+        "❤️ Liked";
+
+
+      const c=
+        btn
+          .closest(
+            ".media-body"
+          )
+          ?.querySelector(
+            ".like-count"
+          );
+
+
+      if(c)
+        c.textContent=
+          data ??
+          (
+            Number(
+              c.textContent||0
+            )+1
+          );
+    }
+
+  }catch(e){
+
+    console.error(e);
+
+    showToast(
+      "Like failed"
+    );
+  }
+};
+
+
+/* =====================================================
+   SHARE
+===================================================== */
+
+window.sharePost=
+async function(id){
+
+  const p=
+    allPosts.find(
+      x=>
+        String(x.id)===
+        String(id)
+    );
+
+  if(!p)return;
+
+
+  const data={
+    title:
+      p.title||
+      "SADEE MEDIA",
+
+    text:
+      p.title||
+      "SADEE MEDIA",
+
+    url:
+      p.url||
+      location.href
+  };
+
+
+  try{
+
+    if(navigator.share){
+
+      await navigator.share(
+        data
+      );
+
+    }else{
+
+      await navigator.clipboard.writeText(
+        p.url||
+        location.href
+      );
+
+      showToast(
+        "Link copied"
+      );
+    }
+
+  }catch(e){}
+};
+
+
+/* =====================================================
+   LIGHTBOX
+===================================================== */
+
+window.openLightbox=
+function(url){
+
+  const l=
+    document.getElementById(
+      "lightbox"
+    );
+
+  const i=
+    document.getElementById(
+      "lightboxImg"
+    );
+
+  if(!l||!i)return;
+
+  i.src=url;
+
+  l.classList.remove(
+    "hidden"
+  );
+};
+
+
+window.closeLightbox=
+function(e){
+
+  if(
+    e.target.id==="lightbox" ||
+    e.target.classList.contains(
+      "lightbox-close"
+    )
+  ){
+
+    document
+      .getElementById(
+        "lightbox"
+      )
+      .classList.add(
+        "hidden"
+      );
+  }
+};
+
+
+/* =====================================================
+   LOAD ADMIN MESSAGES
+===================================================== */
+
+async function loadMessages(){
+
+  const box=
+    document.getElementById(
+      "publishedMessages"
+    );
+
+  if(!box)return;
+
+
+  box.innerHTML=
+    "<div class='empty'>Loading messages...</div>";
+
+
+  try{
+
+    const messages=
+      await getMessages();
+
+
+    box.innerHTML="";
+
+
+    messages.forEach(
+      message=>{
+
+        if(
+          String(
+            message.sender_type||""
+          )
+          .toLowerCase()
+          !=="admin"
+        )
+          return;
+
+
+        const div=
+          document.createElement(
+            "div"
+          );
+
+
+        const seenKey=
+          "sadee_seen_announcement_"+
+          message.id;
+
+
+        const isNew=
+          !localStorage.getItem(
+            seenKey
+          );
+
+
+        div.className=
+          "message admin-message";
+
+
+        div.innerHTML=`
+
+          <div class="admin-badge">
+
+            👑 ADMIN
+
+            ${
+              isNew
+                ? '<span class="badge new-badge">NEW</span>'
+                : ""
+            }
+
+          </div>
+
+
+          <h3>
+            ${escapeHTML(
+              message.title||
+              "Message"
+            )}
+          </h3>
+
+
+          <p>
+            ${escapeHTML(
+              message.text||
+              ""
+            )}
+          </p>
+
+        `;
+
+
+        div.addEventListener(
+          "click",
+          ()=>{
+            localStorage.setItem(
+              seenKey,
+              "1"
+            );
+          }
+        );
+
+
+        box.appendChild(
+          div
+        );
+
+      }
+    );
+
+
+    if(
+      !box.children.length
+    ){
+
+      box.innerHTML=
+        "<div class='empty'>No admin messages yet.</div>";
+    }
+
+
+  }catch(error){
+
+    console.error(
+      "MESSAGE LOAD ERROR:",
+      error
+    );
+
+
+    box.innerHTML=
+      "<div class='error'>Could not load messages.</div>";
+  }
+}
+
+
+/* =====================================================
+   ADMIN DASHBOARD
+===================================================== */
+
+async function loadAdmin(){
+
+  if(!isAdmin)return;
+
+
+  try{
+
+    const posts=
+      await getPosts();
+
+
+    let photos=0;
+    let videos=0;
+
+
+    posts.forEach(
+      post=>{
+
+        if(
+          String(
+            post.type
+          ).toLowerCase()==="photo"
+        )
+          photos++;
+
+
+        if(
+          String(
+            post.type
+          ).toLowerCase()==="video"
+        )
+          videos++;
+      }
+    );
+
+
+    document
+      .getElementById(
+        "photoCount"
+      )
+      .textContent=
+        photos;
+
+
+    document
+      .getElementById(
+        "videoCount"
+      )
+      .textContent=
+        videos;
+
+
+    const messages=
+      await getMessages();
+
+
+    document
+      .getElementById(
+        "messageCount"
+      )
+      .textContent=
+        messages.length;
+
+
+    await loadManage();
+
+
+  }catch(error){
+
+    console.error(
+      "ADMIN ERROR:",
+      error
+    );
+  }
+}
+
+
+/* =====================================================
+   MANAGE
+===================================================== */
+
+async function loadManage(){
+
+  const box=
+    document.getElementById(
+      "manageList"
+    );
+
+  const messageBox=
+    document.getElementById(
+      "manageMessagesList"
+    );
+
+  const chatBox=
+    document.getElementById(
+      "manageChatList"
+    );
+
+
+  box.innerHTML=
+    "<div class='empty'>Loading posts...</div>";
+
+  messageBox.innerHTML=
+    "<div class='empty'>Loading messages...</div>";
+
+  chatBox.innerHTML=
+    "<div class='empty'>Loading user chat...</div>";
+
+
+  try{
+
+    const posts=
+      await getPosts();
+
+
+    box.innerHTML="";
+
+
+    posts.forEach(
+      post=>{
+
+        const item=
+          document.createElement(
+            "div"
+          );
+
+
+        item.className=
+          "admin-item";
+
+
+        item.innerHTML=`
+
+          <div
+            style="min-width:0;flex:1">
+
+            <strong>
+              ${escapeHTML(
+                post.title||
+                "Untitled"
+              )}
+            </strong>
+
+
+            <div class="small">
+
+              ${escapeHTML(
+                post.type||""
+              )}
+
+              • 🏷️
+
+              ${escapeHTML(
+                post.category||
+                "General"
+              )}
+
+              • 👁️
+
+              ${Number(
+                post.views||0
+              )}
+
+              • ❤️
+
+              ${Number(
+                post.likes||0
+              )}
+
+            </div>
+
+          </div>
+
+
+          <div class="admin-item-actions">
+
+            <button
+              class="secondary">
+
+              ${
+                post.featured
+                  ? "★ FEATURED"
+                  : "☆ FEATURE"
+              }
+
+            </button>
+
+
+            <button
+              class="danger">
+
+              DELETE
+
+            </button>
+
+          </div>
+        `;
+
+
+        item
+          .querySelectorAll(
+            "button"
+          )[0]
+          .onclick=
+            ()=>
+              toggleFeatured(
+                post
+              );
+
+
+        item
+          .querySelectorAll(
+            "button"
+          )[1]
+          .onclick=
+            ()=>
+              deletePost(
+                post
+              );
+
+
+        box.appendChild(
+          item
+        );
+
+      }
+    );
+
+
+    if(
+      !box.children.length
+    ){
+
+      box.innerHTML=
+        "<div class='empty'>No photos or videos yet.</div>";
+    }
+
+
+    /* ADMIN MESSAGES */
+
+    const messages=
+      await getMessages();
+
+
+    messageBox.innerHTML="";
+
+
+    messages
+      .filter(
+        message=>
+          String(
+            message.sender_type||
+            "admin"
+          )
+          .toLowerCase()==="admin"
+      )
+      .forEach(
+        message=>{
+
+          const item=
+            document.createElement(
+              "div"
+            );
+
+
+          item.className=
+            "admin-item";
+
+
+          item.innerHTML=`
+
+            <div
+              style="min-width:0;flex:1">
+
+              <strong>
+                ${escapeHTML(
+                  message.title||
+                  "Message"
+                )}
+              </strong>
+
+
+              <div class="small">
+
+                👑 ADMIN •
+
+                ${escapeHTML(
+                  message.text||
+                  ""
+                )}
+
+              </div>
+
+            </div>
+
+
+            <button class="danger">
+              DELETE
+            </button>
+
+          `;
+
+
+          item
+            .querySelector(
+              "button"
+            )
+            .onclick=
+              ()=>
+                deleteAdminMessage(
+                  message
+                );
+
+
+          messageBox.appendChild(
+            item
+          );
+
+        }
+      );
+
+
+    if(
+      !messageBox.children.length
+    ){
+
+      messageBox.innerHTML=
+        "<div class='empty'>No admin messages yet.</div>";
+    }
+
+
+    /* USER CHAT */
+
+    const {
+      data:chatMessages,
+      error:chatError
+    }=
+      await supabaseClient
+        .from(
+          "chat_messages"
+        )
+        .select("*")
+        .order(
+          "created_at",
+          {
+            ascending:false
+          }
+        );
+
+
+    if(chatError)
+      throw chatError;
+
+
+    chatBox.innerHTML="";
+
+
+    (
+      chatMessages||[]
+    )
+    .forEach(
+      chat=>{
+
+        const item=
+          document.createElement(
+            "div"
+          );
+
+
+        item.className=
+          "admin-item";
+
+
+        item.innerHTML=`
+
+          <div
+            style="min-width:0;flex:1">
+
+            <strong>
+              💬 ${escapeHTML(
+                chat.username||
+                "User"
+              )}
+            </strong>
+
+
+            <div
+              class="small"
+              style="margin-top:4px">
+
+              ${escapeHTML(
+                chat.message||
+                ""
+              )}
+
+            </div>
+
+
+            <div class="small">
+
+              ${
+                chat.created_at
+                  ? new Date(
+                      chat.created_at
+                    ).toLocaleString()
+                  : ""
+              }
+
+            </div>
+
+          </div>
+
+
+          <button class="danger">
+            DELETE
+          </button>
+
+        `;
+
+
+        item
+          .querySelector(
+            "button"
+          )
+          .onclick=
+            ()=>
+              deleteChatMessage(
+                chat
+              );
+
+
+        chatBox.appendChild(
+          item
+        );
+
+      }
+    );
+
+
+    if(
+      !chatBox.children.length
+    ){
+
+      chatBox.innerHTML=
+        "<div class='empty'>No user chat messages yet.</div>";
+    }
+
+
+  }catch(error){
+
+    console.error(
+      "MANAGE ERROR:",
+      error
+    );
+
+
+    box.innerHTML=
+      "<div class='error'>Could not load posts.</div>";
+
+    messageBox.innerHTML=
+      "<div class='error'>Could not load messages.</div>";
+
+    chatBox.innerHTML=
+      "<div class='error'>Could not load user chat.</div>";
+  }
+}
+
+
+/* =====================================================
+   FEATURED
+===================================================== */
+
+async function toggleFeatured(post){
+
+  if(!isAdmin)return;
+
+
+  try{
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .rpc(
+          "toggle_post_featured",
+          {
+            p_post_id:
+              post.id
+          }
+        );
+
+
+    if(error)
+      throw error;
+
+
+    showToast(
+      post.featured
+        ? "Removed from Featured"
+        : "Added to Featured ⭐"
+    );
+
+
+    await loadUser();
+
+    await loadAdmin();
+
+
+  }catch(e){
+
+    alert(
+      "Featured update failed: "+
+      (
+        e.message||
+        e
+      )
+    );
+  }
+}
+
+
+/* =====================================================
+   DELETE POST
+===================================================== */
+
+async function deletePost(post){
+
+  if(!isAdmin){
+
+    alert(
+      "Please login first."
+    );
+
+    return;
+  }
+
+
+  if(!post?.id){
+
+    alert(
+      "Post ID not found."
+    );
+
+    return;
+  }
+
+
+  if(
+    !confirm(
+      "Delete this photo/video permanently?"
+    )
+  )
+    return;
+
+
+  try{
+
+    if(post.storage_path){
+
+      const {
+        error:storageError
+      }=
+        await supabaseClient
+          .storage
+          .from("media")
+          .remove([
+            post.storage_path
+          ]);
+
+
+      if(storageError){
+
+        throw new Error(
+          "Storage delete failed: "+
+          storageError.message
+        );
+      }
+    }
+
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .from("posts")
+        .delete()
+        .eq(
+          "id",
+          post.id
+        );
+
+
+    if(error)
+      throw error;
+
+
+    await loadUser();
+
+    await loadAdmin();
+
+
+    alert(
+      "Photo/video deleted successfully."
+    );
+
+
+  }catch(error){
+
+    console.error(
+      "DELETE POST ERROR:",
+      error
+    );
+
+
+    alert(
+      "Delete failed: "+
+      (
+        error.message||
+        error
+      )
+    );
+  }
+}
+
+
+/* =====================================================
+   DELETE ADMIN MESSAGE
+===================================================== */
+
+async function deleteAdminMessage(
+  message
+){
+
+  if(!isAdmin){
+
+    alert(
+      "Please login first."
+    );
+
+    return;
+  }
+
+
+  if(!message?.id){
+
+    alert(
+      "Message ID not found."
+    );
+
+    return;
+  }
+
+
+  if(
+    !confirm(
+      "Delete this admin message permanently?"
+    )
+  )
+    return;
+
+
+  try{
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .from(
+          "messages"
+        )
+        .delete()
+        .eq(
+          "id",
+          message.id
+        );
+
+
+    if(error)
+      throw error;
+
+
+    await loadUser();
+
+    await loadAdmin();
+
+
+    alert(
+      "Admin message deleted successfully."
+    );
+
+
+  }catch(error){
+
+    console.error(
+      "DELETE MESSAGE ERROR:",
+      error
+    );
+
+
+    alert(
+      "Message delete failed: "+
+      (
+        error.message||
+        error
+      )
+    );
+  }
+}
+
+
+/* =====================================================
+   DELETE USER CHAT
+===================================================== */
+
+async function deleteChatMessage(
+  chat
+){
+
+  if(!isAdmin){
+
+    alert(
+      "Please login first."
+    );
+
+    return;
+  }
+
+
+  if(!chat?.id){
+
+    alert(
+      "Chat message ID not found."
+    );
+
+    return;
+  }
+
+
+  if(
+    !confirm(
+      "Delete this user's chat message permanently?"
+    )
+  )
+    return;
+
+
+  try{
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .from(
+          "chat_messages"
+        )
+        .delete()
+        .eq(
+          "id",
+          chat.id
+        );
+
+
+    if(error)
+      throw error;
+
+
+    await loadChatMessages();
+
+    await loadAdmin();
+
+
+    alert(
+      "User chat message deleted successfully."
+    );
+
+
+  }catch(error){
+
+    console.error(
+      "DELETE CHAT ERROR:",
+      error
+    );
+
+
+    alert(
+      "Chat delete failed: "+
+      (
+        error.message||
+        error
+      )
+    );
+  }
+}
+
+
+/* =====================================================
+   CHAT LOAD
+===================================================== */
+
+async function loadChatMessages(){
+
+  const box=
+    document.getElementById(
+      "chatMessages"
+    );
+
+
+  if(!box)return;
+
+
+  try{
+
+    const {
+      data,
+      error
+    }=
+      await supabaseClient
+        .from(
+          "chat_messages"
+        )
+        .select("*")
+        .order(
+          "created_at",
+          {
+            ascending:true
+          }
+        );
+
+
+    if(error)
+      throw error;
+
+
+    box.innerHTML="";
+
+
+    (
+      data||[]
+    )
+    .forEach(
+      message=>{
+
+        const isMe=
+          String(
+            message.sender_id||
+            ""
+          )===
+          String(
+            viewerId
+          );
+
+
+        const row=
+          document.createElement(
+            "div"
+          );
+
+
+        row.className=
+          "chat-row "+
+          (
+            isMe
+              ? "me"
+              : "other"
+          );
+
+
+        const name=
+          escapeHTML(
+            message.username||
+            "User"
+          );
+
+
+        const text=
+          escapeHTML(
+            message.message||
+            ""
+          );
+
+
+        const time=
+          message.created_at
+            ? new Date(
+                message.created_at
+              ).toLocaleTimeString(
+                [],
+                {
+                  hour:"2-digit",
+                  minute:"2-digit"
+                }
+              )
+            : "";
+
+
+        row.innerHTML=`
+
+          <div class="chat-bubble">
+
+            <div class="chat-name">
+
+              ${
+                isMe
+                  ? "You"
+                  : name
+              }
+
+            </div>
+
+
+            <div class="chat-text">
+
+              ${text}
+
+            </div>
+
+
+            <div class="chat-time">
+
+              ${time}
+
+            </div>
+
+          </div>
+
+        `;
+
+
+        box.appendChild(
+          row
+        );
+
+      }
+    );
+
+
+    if(
+      !box.children.length
+    ){
+
+      box.innerHTML=
+        "<div class='empty'>No messages yet. Start the chat 👋</div>";
+    }
+
+
+    box.scrollTop=
+      box.scrollHeight;
+
+
+  }catch(error){
+
+    console.error(
+      "CHAT LOAD ERROR:",
+      error
+    );
+
+
+    box.innerHTML=
+      "<div class='error'>Could not load chat.</div>";
+  }
+}
+
+
+/* =====================================================
+   SEND CHAT
+===================================================== */
+
+window.sendChatMessage=
+async function(){
+
+  setupChatUser();
+
+
+  const message=
+    document
+      .getElementById(
+        "chatInput"
+      )
+      .value
+      .trim();
+
+
+  const status=
+    document
+      .getElementById(
+        "chatStatus"
+      );
+
+
+  const button=
+    document
+      .getElementById(
+        "chatSendButton"
+      );
+
+
+  if(!message){
+
+    status.textContent=
+      "Write a message.";
+
+    status.className=
+      "status error";
+
+    return;
+  }
+
+
+  try{
+
+    button.disabled=true;
+
+
+    const {
+      error
+    }=
+      await supabaseClient
+        .from(
+          "chat_messages"
+        )
+        .insert({
+          username:
+            chatUsername,
+
+          message:
+            message,
+
+          sender_id:
+            viewerId
+        });
+
+
+    if(error)
+      throw error;
+
+
+    document
+      .getElementById(
+        "chatInput"
+      )
+      .value="";
+
+
+    status.textContent="";
+    status.className=
+      "status";
+
+
+    await loadChatMessages();
+
+
+  }catch(error){
+
+    console.error(
+      "CHAT SEND ERROR:",
+      error
+    );
+
+
+    status.textContent=
+      error.message||
+      "Message failed to send.";
+
+    status.className=
+      "status error";
+
+
+  }finally{
+
+    button.disabled=false;
+
+    document
+      .getElementById(
+        "chatInput"
+      )
+      ?.focus();
+  }
+};
+
+
+/* =====================================================
+   REALTIME CHAT
+===================================================== */
+
+function startChatRealtime(){
+
+  if(chatChannel)return;
+
+
+  chatChannel=
+    supabaseClient
+      .channel(
+        "sadee-media-chat"
+      )
+      .on(
+        "postgres_changes",
+        {
+          event:"*",
+          schema:"public",
+          table:"chat_messages"
+        },
+        ()=>{
+          loadChatMessages();
+        }
+      )
+      .subscribe();
+}
+
+
+/* =====================================================
+   ENTER TO SEND
+===================================================== */
+
+document.addEventListener(
+  "keydown",
+  event=>{
+
+    if(
+      event.key==="Enter" &&
+      document.activeElement?.id===
+        "chatInput"
+    ){
+
+      event.preventDefault();
+
+      sendChatMessage();
+    }
+  }
+);
+
+
+/* =====================================================
+   ESCAPE
+===================================================== */
+
+function escapeHTML(value){
+
+  return String(
+    value ?? ""
+  )
+  .replaceAll(
+    "&",
+    "&amp;"
+  )
+  .replaceAll(
+    "<",
+    "&lt;"
+  )
+  .replaceAll(
+    ">",
+    "&gt;"
+  )
+  .replaceAll(
+    '"',
+    "&quot;"
+  )
+  .replaceAll(
+    "'",
+    "&#039;"
+  );
+}
+
+
+function escapeAttr(value){
+
+  return String(
+    value ?? ""
+  )
+  .replaceAll(
+    "&",
+    "&amp;"
+  )
+  .replaceAll(
+    '"',
+    "&quot;"
+  )
+  .replaceAll(
+    "<",
+    "&lt;"
+  )
+  .replaceAll(
+    ">",
+    "&gt;"
+  );
+}
+
+
+/* =====================================================
+   START
+===================================================== */
+
+setupChatUser();
+
+loadUser();
+
+startChatRealtime();
+
+</script>
+
+</body>
+</html>
